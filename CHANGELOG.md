@@ -3,6 +3,12 @@
 Versions follow [semantic versioning](https://semver.org/). The version in
 `manifest.json` is what HACS installs, and each release tag must match it.
 
+## 1.2.1
+
+- Fixed automatic sessions' 30-second retry, which ran off Home Assistant's
+  event loop and logged "is not the running loop" every 30 seconds while the
+  bike was heard. Retries after a failed or idle-ended session now work.
+
 ## 1.2.0
 
 - **Totals**, like a smart plug's energy counter: total distance, work (power

@@ -120,7 +120,7 @@ class FtmsCoordinator(DataUpdateCoordinator[BikeState]):
         if self.auto_session:
             # Unchanged advertisements don't call _on_advertisement, so retries need a clock.
             entry.async_on_unload(async_track_time_interval(
-                self.hass, lambda _now: self._maybe_auto_start(), timedelta(seconds=30)))
+                self.hass, self._on_auto_tick, timedelta(seconds=30)))
             self._maybe_auto_start()
 
     async def async_stop(self) -> None:
@@ -146,6 +146,12 @@ class FtmsCoordinator(DataUpdateCoordinator[BikeState]):
             self.async_set_updated_data(self.data)
 
     # Sessions
+
+    @callback
+    def _on_auto_tick(self, _now) -> None:
+        # Must be a callback: Home Assistant runs a plain function on a worker
+        # thread, where starting the session task fails.
+        self._maybe_auto_start()
 
     @callback
     def _maybe_auto_start(self) -> None:
